@@ -7,7 +7,13 @@ Author: CeleroLab
 License: MIT
 """
 
-from audioprocess.cli import main_menu
+import sys
+from pathlib import Path
+
+# Allow running from a source checkout without installing the package.
+sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+
+from audioprocess.cli import main  # noqa: E402
 
 if __name__ == "__main__":
-    main_menu()
+    sys.exit(main())

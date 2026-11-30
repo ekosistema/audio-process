@@ -17,6 +17,15 @@ venv/
 .venv/
 env/
 .env
+!.env.example
+
+# Tooling caches / coverage
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.log
 
 # Editor / IDE
 .vscode/
@@ -32,3 +41,6 @@ silenced/
 
 # MacOS
 .DS_Store
+
+# Local planning (not versioned)
+ROADMAP.local.md

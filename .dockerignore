@@ -1,0 +1,15 @@
+.git
+.github
+.claude
+.vscode
+**/__pycache__
+**/*.egg-info
+build
+dist
+html
+tests
+scripts
+ROADMAP.local.md
+.pytest_cache
+.ruff_cache
+.mypy_cache

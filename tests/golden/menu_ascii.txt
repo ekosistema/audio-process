@@ -1,0 +1,32 @@
+
++==============================================================+
+|                     Audio Process v<VERSION>                     |
+|          Batch process audio files with confidence           |
++==============================================================+
+
+Folder: <DIR>
+Sub-folders: not included  |  Output format: same as input  |  Existing files: rename
+
+CHANGE EVERY FILE
+   1  Shuffle        cut into pieces and reorder them
+   2  Fade           fade in and out
+   3  Loop           repeat each file
+   4  Silence        add silence before and/or after
+   5  Normalize      make the loudest peak reach full volume
+   6  Trim silence   cut silence from the start and end
+   7  Pipeline       chain several operations in one pass
+   8  Loudness       set the volume to a target loudness (LUFS)
+   9  Pitch          shift the pitch, keeping the length
+  10  Stretch        speed up or slow down, keeping the pitch
+
+WORK ON THE WHOLE FOLDER
+  11  Split          cut each file at its silences
+  12  Join           glue all the files into one
+  13  Inspect        report loudness, clipping and silence
+
+  14  Settings       folder, sub-folders, output format...
+   q  Quit
+
+  -----------------------------------------------------
+  Maintained by CeleroLab - https://celerolab.com
+Exiting the program. Goodbye!

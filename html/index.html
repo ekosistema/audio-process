@@ -4,9 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Audio Process Tool v1.1.0 | CLI & Python Library</title>
+    <!-- CSP: the sha256 below is the hash of the one inline script element; regenerate it whenever that script changes. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-49i+/e7soIrZOBqhGvjxllhNvlsAQqyjTAcChhv8dSQ='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src https://cdnjs.cloudflare.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="description" content="Audio Process: batch audio processing from a friendly menu, a scripting-ready CLI or a typed Python library. Fades, loops, loudness, pitch, split, join, inspect and watch folders. Safe by default.">
+    <title>Audio Process Tool v2.0.0 | CLI & Python Library</title>
     <link href="./styles.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer">
     <style>
         .glass {
             background: rgba(15, 23, 42, 0.8);
@@ -17,6 +23,16 @@
             background: linear-gradient(90deg, #60a5fa, #a855f7);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+        }
+
+        /* The menu mock-up is 64 columns wide: size the font from the box so it never needs to scroll. */
+        .term-wrap {
+            container-type: inline-size;
+        }
+
+        .term {
+            font-size: clamp(5px, calc(100cqw / 39), 14px);
+            line-height: 1.5;
         }
 
         .code-block {
@@ -41,6 +57,8 @@
             </div>
             <div class="hidden md:flex gap-8 text-sm font-medium text-slate-400">
                 <a href="#features" class="hover:text-white transition-colors">Features</a>
+                <a href="#menu" class="hover:text-white transition-colors">Menu</a>
+                <a href="#commands" class="hover:text-white transition-colors">Commands</a>
                 <a href="#install" class="hover:text-white transition-colors">Installation</a>
                 <a href="#library" class="hover:text-white transition-colors">Library</a>
                 <a href="https://github.com/ekosistema/audio-process"
@@ -48,7 +66,7 @@
             </div>
             <a href="https://github.com/ekosistema/audio-process"
                 class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-full text-sm font-semibold transition-all flex items-center gap-2 border border-slate-700">
-                <i class="fab fa-github"></i> v1.1.0
+                <i class="fab fa-github"></i> v2.0.0
             </a>
         </div>
     </nav>
@@ -63,8 +81,9 @@
                 Process audio with <br><span class="gradient-text">code-level precision.</span>
             </h1>
             <p class="text-slate-400 text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed">
-                A modular Python toolkit to automate repetitive editing tasks.
-                Run it from your terminal or integrate it into your stack as a fluent library.
+                Fade, loop, normalize, split, join and inspect whole folders of audio. Use the friendly
+                menu, script it from the command line or import it as a typed Python library.
+                Safe by default: it never overwrites your files.
             </p>
             <div class="flex flex-col sm:flex-row gap-3 justify-center">
                 <div
@@ -72,12 +91,15 @@
                     <span class="text-slate-500">$</span>
                     <span id="install-command" class="text-green-400">git clone
                         https://github.com/ekosistema/audio-process.git && cd audio-process && pip install .</span>
-                    <button id="copy-btn" class="ml-2 text-slate-500 hover:text-white transition-colors"
-                        onclick="copyToClipboard()">
+                    <button id="copy-btn" type="button" class="ml-2 text-slate-500 hover:text-white transition-colors">
                         <i class="far fa-copy"></i>
                     </button>
                 </div>
             </div>
+            <p class="text-slate-500 text-sm mt-6">
+                Needs Python 3.10+ and <a href="https://ffmpeg.org/" class="text-blue-400 hover:text-blue-300">FFmpeg</a>.
+                Then run <code class="text-green-400">audioprocess</code> to open the menu.
+            </p>
         </div>
     </header>
 
@@ -101,13 +123,14 @@
                 console.error('Failed to copy: ', err);
             });
         }
+        document.getElementById('copy-btn').addEventListener('click', copyToClipboard);
     </script>
 
     <section id="features" class="py-20 bg-slate-900/50">
         <div class="max-w-7xl mx-auto px-6">
             <h2 class="text-3xl font-bold mb-12 text-center">Key Capabilities <span
                     class="text-blue-400 text-sm align-top">🚀</span></h2>
-            <div class="grid md:grid-cols-3 gap-8">
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                 <div
                     class="p-8 rounded-2xl bg-slate-900 border border-slate-800 hover:border-blue-500/50 transition-all group">
                     <div
@@ -115,8 +138,7 @@
                         <i class="fas fa-link text-2xl"></i>
                     </div>
                     <h3 class="text-xl font-bold mb-3">Method Chaining</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">Fluent interface via the AudioTrack class. Chain
-                        commands like trim, fade, and loop with human-readable syntax.</p>
+                    <p class="text-slate-400 text-sm leading-relaxed">Fluent interface via the AudioTrack class. Chain trim, fade, loop, normalize, pitch and more with human-readable syntax.</p>
                 </div>
                 <div
                     class="p-8 rounded-2xl bg-slate-900 border border-slate-800 hover:border-blue-500/50 transition-all group">
@@ -124,20 +146,144 @@
                         class="w-12 h-12 bg-purple-500/10 rounded-lg flex items-center justify-center mb-6 text-purple-500 group-hover:scale-110 transition-transform">
                         <i class="fas fa-layer-group text-2xl"></i>
                     </div>
-                    <h3 class="text-xl font-bold mb-3">Batch Processing</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">Apply transformations to entire folders of .mp3,
-                        .wav, or .flac files in seconds.</p>
+                    <h3 class="text-xl font-bold mb-3">Batch &amp; Parallel</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Process whole folders of mp3, wav, flac, ogg, m4a, aiff or opus files, recursively, using every core you allow.</p>
                 </div>
                 <div
                     class="p-8 rounded-2xl bg-slate-900 border border-slate-800 hover:border-blue-500/50 transition-all group">
                     <div
                         class="w-12 h-12 bg-green-500/10 rounded-lg flex items-center justify-center mb-6 text-green-500 group-hover:scale-110 transition-transform">
-                        <i class="fas fa-terminal text-2xl"></i>
+                        <i class="fas fa-shield-halved text-2xl"></i>
                     </div>
-                    <h3 class="text-xl font-bold mb-3">Dual Mode</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">Use the interactive CLI for quick tasks or import
-                        it as a modern OOP library for your apps.</p>
+                    <h3 class="text-xl font-bold mb-3">Safe by Default</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Never overwrites your files, writes atomically, previews with <code>--dry-run</code> and puts limits and timeouts around FFmpeg.</p>
                 </div>
+                <div
+                    class="p-8 rounded-2xl bg-slate-900 border border-slate-800 hover:border-blue-500/50 transition-all group">
+                    <div
+                        class="w-12 h-12 bg-pink-500/10 rounded-lg flex items-center justify-center mb-6 text-pink-500 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-diagram-project text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Pipelines &amp; Presets</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Describe a chain as text, <code>trim_silence,normalize,fade=0.5</code>, or save it in a TOML preset and reuse it anywhere.</p>
+                </div>
+                <div
+                    class="p-8 rounded-2xl bg-slate-900 border border-slate-800 hover:border-blue-500/50 transition-all group">
+                    <div
+                        class="w-12 h-12 bg-yellow-500/10 rounded-lg flex items-center justify-center mb-6 text-yellow-500 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-volume-high text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Loudness, Pitch &amp; Tempo</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Normalize to a target LUFS, shift the pitch without changing the length, or stretch time without changing the pitch.</p>
+                </div>
+                <div
+                    class="p-8 rounded-2xl bg-slate-900 border border-slate-800 hover:border-blue-500/50 transition-all group">
+                    <div
+                        class="w-12 h-12 bg-cyan-500/10 rounded-lg flex items-center justify-center mb-6 text-cyan-500 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-folder-open text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Folder Tools</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Split recordings at their silences, join files into one, inspect loudness and clipping, or watch a folder and process new files.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="menu" class="py-24 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div class="code-block p-6 shadow-2xl relative overflow-hidden order-2 lg:order-1">
+                    <div class="flex gap-2 mb-4">
+                        <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                    </div>
+                    <div class="term-wrap">
+                    <pre class="term leading-relaxed text-slate-300 overflow-hidden" role="img"
+                        aria-label="Screenshot of the interactive menu: a framed header with the version and tagline, grouped actions and a credit to CeleroLab"><span class="text-cyan-400">╔══════════════════════════════════════════════════════════════╗
+║</span><span class="font-bold text-white">                     Audio Process v2.0.0                     </span><span class="text-cyan-400">║
+║</span><span class="text-slate-500">          Batch process audio files with confidence           </span><span class="text-cyan-400">║
+╚══════════════════════════════════════════════════════════════╝</span>
+
+<span class="font-bold text-fuchsia-400">CHANGE EVERY FILE</span>
+   <span class="text-cyan-400">1</span>  Shuffle        <span class="text-slate-500">cut into pieces and reorder them</span>
+   <span class="text-cyan-400">2</span>  Fade           <span class="text-slate-500">fade in and out</span>
+   <span class="text-cyan-400">3</span>  Loop           <span class="text-slate-500">repeat each file</span>
+   <span class="text-slate-500">...</span>
+  <span class="text-cyan-400">10</span>  Stretch        <span class="text-slate-500">speed up or slow down, keeping the pitch</span>
+
+<span class="font-bold text-fuchsia-400">WORK ON THE WHOLE FOLDER</span>
+  <span class="text-cyan-400">11</span>  Split          <span class="text-slate-500">cut each file at its silences</span>
+  <span class="text-cyan-400">12</span>  Join           <span class="text-slate-500">glue all the files into one</span>
+  <span class="text-cyan-400">13</span>  Inspect        <span class="text-slate-500">report loudness, clipping and silence</span>
+
+  <span class="text-cyan-400">14</span>  Settings       <span class="text-slate-500">folder, sub-folders, output format...</span>
+   <span class="text-cyan-400">q</span>  Quit
+
+  <span class="text-slate-500">─────────────────────────────────────────────────────
+  Maintained by CeleroLab — https://celerolab.com</span></pre>
+                    </div>
+                </div>
+                <div class="order-1 lg:order-2">
+                    <h2 class="text-4xl font-bold mb-6">A menu that <span class="text-cyan-400">explains itself</span>.</h2>
+                    <p class="text-slate-400 mb-8 leading-relaxed">
+                        Run <code class="text-green-400">audioprocess</code> with no arguments. Pick by number or by name,
+                        see what will happen, then confirm. No flags to remember.
+                    </p>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3 text-sm">
+                            <i class="fas fa-check-circle text-cyan-400 mt-1"></i>
+                            Every question shows its default; Enter accepts it, <code>?</code> explains it, <code>q</code> goes back
+                        </li>
+                        <li class="flex items-start gap-3 text-sm">
+                            <i class="fas fa-check-circle text-cyan-400 mt-1"></i>
+                            One screen at a time: each step replaces the last, so you only see what matters
+                        </li>
+                        <li class="flex items-start gap-3 text-sm">
+                            <i class="fas fa-check-circle text-cyan-400 mt-1"></i>
+                            A preview and a confirmation come before anything is written
+                        </li>
+                        <li class="flex items-start gap-3 text-sm">
+                            <i class="fas fa-check-circle text-cyan-400 mt-1"></i>
+                            After each run it prints the equivalent command, so the menu teaches the CLI
+                        </li>
+                        <li class="flex items-start gap-3 text-sm">
+                            <i class="fas fa-check-circle text-cyan-400 mt-1"></i>
+                            Your folder and options are remembered for next time
+                        </li>
+                        <li class="flex items-start gap-3 text-sm">
+                            <i class="fas fa-check-circle text-cyan-400 mt-1"></i>
+                            Colours respect <code>NO_COLOR</code>, with an ASCII-only mode for screen readers
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="commands" class="py-20 px-6 bg-slate-900/50">
+        <div class="max-w-5xl mx-auto">
+            <h2 class="text-3xl font-bold mb-4 text-center">Made for scripts too</h2>
+            <p class="text-slate-400 text-center max-w-2xl mx-auto mb-12 leading-relaxed">
+                Every action is a command with meaningful exit codes, <code>--dry-run</code>, <code>--json</code> where it
+                makes sense and quiet/verbose modes.
+            </p>
+            <div class="code-block p-6 shadow-2xl overflow-hidden">
+                <pre class="text-xs md:text-sm leading-loose overflow-x-auto text-slate-300"><span class="text-slate-500"># fade, loop, shuffle or add silence to a whole folder</span>
+<span class="text-green-400">audioprocess</span> fade ./samples --duration 2 --max-duration 30
+<span class="text-green-400">audioprocess</span> loop ./samples --iterations 4 --crossfade 0.05
+
+<span class="text-slate-500"># chain operations, convert and write somewhere else</span>
+<span class="text-green-400">audioprocess</span> run ./samples --pipeline <span class="text-orange-400">"trim_silence,lufs=-14,fade=0.5"</span> -r -o ./out --format mp3
+
+<span class="text-slate-500"># folder tools</span>
+<span class="text-green-400">audioprocess</span> split ./takes --min-silence 0.5
+<span class="text-green-400">audioprocess</span> concat ./parts --name album --crossfade 0.05
+<span class="text-green-400">audioprocess</span> inspect ./samples --json
+<span class="text-green-400">audioprocess</span> watch ./inbox --pipeline <span class="text-orange-400">"trim_silence,normalize"</span>
+
+<span class="text-slate-500"># preview first, change nothing</span>
+<span class="text-green-400">audioprocess</span> run ./samples --pipeline <span class="text-orange-400">"normalize"</span> --dry-run</pre>
             </div>
         </div>
     </section>
@@ -162,6 +308,12 @@
                         <li class="flex items-center gap-3 text-sm">
                             <i class="fas fa-check-circle text-blue-500"></i> Multi-format support via FFmpeg
                         </li>
+                        <li class="flex items-center gap-3 text-sm">
+                            <i class="fas fa-check-circle text-blue-500"></i> Fully typed (<code>py.typed</code>, strict mypy)
+                        </li>
+                        <li class="flex items-center gap-3 text-sm">
+                            <i class="fas fa-check-circle text-blue-500"></i> <code>process_folder</code> for whole folders, with a dry run
+                        </li>
                     </ul>
                 </div>
                 <div class="code-block p-6 shadow-2xl relative overflow-hidden">
@@ -179,7 +331,12 @@
     .fade(duration=<span class="text-orange-400">2.0</span>)
     .add_silence(<span class="text-orange-400">1.0</span>, <span class="text-green-400">'end'</span>)
     .export(<span class="text-green-400">"processed.wav"</span>)
-)</pre>
+)
+
+<span class="text-purple-400">from</span> audioprocess <span class="text-purple-400">import</span> process_folder
+
+result = process_folder(<span class="text-green-400">"samples"</span>, <span class="text-green-400">"trim_silence,lufs=-14"</span>, dry_run=<span class="text-orange-400">True</span>)
+print(result.planned)</pre>
                 </div>
             </div>
         </div>
@@ -199,14 +356,14 @@
     </section>
 
     <footer class="py-12 border-t border-slate-800 px-6">
-        <div class="max-w-7xl mx-auto flex flex-col md:row justify-between items-center gap-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
             <div class="text-sm text-slate-500">
                 © 2026 Audio Process Tool. MIT License.
             </div>
             <div class="flex items-center gap-2">
                 <span class="text-xs text-slate-400">A project by</span>
-                <a href="https://CeleroLab.Com"
-                    class="font-bold text-white hover:text-blue-400 transition-colors">CeleroLab.Com</a>
+                <a href="https://celerolab.com"
+                    class="font-bold text-white hover:text-blue-400 transition-colors">CeleroLab</a>
             </div>
         </div>
     </footer>
