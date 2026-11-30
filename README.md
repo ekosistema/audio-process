@@ -12,7 +12,7 @@ Safe by default: it never overwrites your files.**
 
 [![CI](https://github.com/ekosistema/audio-process/actions/workflows/ci.yml/badge.svg)](https://github.com/ekosistema/audio-process/actions/workflows/ci.yml)
 [![Version](https://img.shields.io/badge/version-2.0.0-8b5cf6)](CHANGELOG.md)
-[![Python](https://img.shields.io/badge/python-3.10%20to%203.13-3776AB?logo=python&logoColor=white)](#-installation)
+[![Python](https://img.shields.io/badge/python-3.10%20to%203.15-3776AB?logo=python&logoColor=white)](#-installation)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Typing: strict](https://img.shields.io/badge/typing-strict-2a6db2)](docs/decisions.md)
 [![Lint: ruff](https://img.shields.io/badge/lint-ruff-261230)](pyproject.toml)
@@ -123,7 +123,7 @@ audioprocess run ./samples --pipeline "trim_silence,lufs=-14,fade=0.5" --dry-run
 
 | | |
 |---|---|
-| 🐍 **Python 3.10 or newer** | 3.10, 3.11, 3.12 and 3.13 are tested on Windows and Linux. |
+| 🐍 **Python 3.10 or newer** | 3.10 to 3.15 are tested on Windows and Linux. |
 | 🎞️ **FFmpeg** | The engine behind decoding, encoding and loudness. The tool refuses to run without it and tells you so. |
 
 <details>

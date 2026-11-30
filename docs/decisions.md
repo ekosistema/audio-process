@@ -151,3 +151,10 @@ Short records of non-obvious choices: what was chosen, what was discarded and wh
   time that page changed ("Failed to read version from readme"); it was also one more action to trust and pin.
 - **Cost:** the version is whatever the distribution or Chocolatey ships, not a pinned build. The tests only need
   FFmpeg's stable features, and the Docker image pins its own base separately.
+
+## Python 3.14 and 3.15 are in the CI matrix; Tailwind 4 is not accepted automatically
+- **Chosen:** test every Python from 3.10 to 3.15, so the Docker image can follow the newest base Dependabot offers
+  without running on an untested interpreter.
+- **Tailwind:** Dependabot ignores major `tailwindcss` releases. Version 4 removes the `tailwindcss` command (the CLI
+  moved to `@tailwindcss/cli`) and replaces the JS config with CSS directives, so bumping it breaks `npm run build`.
+  It becomes a deliberate migration of `html/` when someone wants it.

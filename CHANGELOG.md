@@ -25,6 +25,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); versioning foll
   Pipeline). Optional colour (`NO_COLOR` respected).
 
 ### Changed
+- CI and the package metadata now cover Python 3.14 and 3.15 (the suite passes on both).
+- Dependabot ignores major `tailwindcss` releases until the landing page is migrated on purpose.
 - `concat` may now produce a file of up to 2 hours (`limits.MAX_CONCAT_SECONDS`); other operations keep
   the 1 hour limit. Plain joins build the result in one pass instead of re-copying it for every file.
 - **Behaviour:** results are named `<name>_<process>.<ext>` (`kick_faded.wav`, `kick_processed.wav`,
