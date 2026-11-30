@@ -143,3 +143,11 @@ Short records of non-obvious choices: what was chosen, what was discarded and wh
 - **Consequence:** without the pause a result would be wiped by the next screen, so every screen that shows
   something to read ends with "Press Enter to go back to the menu"; backing out with `q` skips it.
   Arrow-key selection is not implemented: the menu stays type-a-number-or-a-name.
+
+## CI installs FFmpeg with the OS package manager
+- **Chosen:** `apt-get install ffmpeg` on Linux and `choco install ffmpeg` on Windows, then a step that prints
+  `ffmpeg -version` and `ffprobe -version` so a missing tool fails loudly and early.
+- **Discarded:** a third-party "setup-ffmpeg" action. It scraped a download page for the version and broke the first
+  time that page changed ("Failed to read version from readme"); it was also one more action to trust and pin.
+- **Cost:** the version is whatever the distribution or Chocolatey ships, not a pinned build. The tests only need
+  FFmpeg's stable features, and the Docker image pins its own base separately.

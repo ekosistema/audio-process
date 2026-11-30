@@ -22,7 +22,19 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-      - uses: FedericoCarboni/setup-ffmpeg@37062fbf7149fc5578d6c57e08aed62458b375d6 # v3.1
+      # FFmpeg comes from the OS package manager: no third-party action to break or to trust.
+      - name: Install FFmpeg (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Install FFmpeg (Windows)
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg --no-progress -y
+      - name: Check FFmpeg
+        run: |
+          ffmpeg -version
+          ffprobe -version
       - name: Install
         run: pip install -e ".[dev]"
       - name: Lint
